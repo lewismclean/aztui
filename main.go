@@ -5,16 +5,20 @@ import (
 	"os"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/Azure/azure-sdk-for-go/sdk/azidentity"
+	"github.com/lewismclean/aztui/cli/auth"
 )
 
 type model struct {
+	cred     *azidentity.AzureCLICredential
 	choices  []string
 	cursor   int
 	selected map[int]struct{}
 }
 
-func initalModel() model {
+func initalModel(cred *azidentity.AzureCLICredential) model {
 	return model{
+		cred: cred,
 		// todo list
 		choices: []string{"Buy carrots", "Buy celery", "Buy kohlrabi"},
 
@@ -79,7 +83,12 @@ func (m model) View() tea.View {
 }
 
 func main() {
-	p := tea.NewProgram(initalModel())
+	cred, err := auth.Auth()
+	if err != nil {
+		fmt.Printf("failed to authenticate: %v", err)
+		os.Exit(1)
+	}
+	p := tea.NewProgram(initalModel(cred))
 	if _, err := p.Run(); err != nil {
 		fmt.Printf("Alas, there has been an error: %v", err)
 		os.Exit(1)

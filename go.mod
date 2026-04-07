@@ -1,4 +1,4 @@
-module gtihub.com/lewismclean/aztui
+module github.com/lewismclean/aztui
 
 go 1.26.1
 
